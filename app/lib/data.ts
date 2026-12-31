@@ -1,4 +1,5 @@
 import postgres from 'postgres';
+import {cache} from 'react';
 import {
   CustomerField,
   CustomersTableType,
@@ -9,9 +10,16 @@ import {
 } from './definitions';
 import { formatCurrency } from './utils';
 
-const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+const getSql = cache(() =>
+  postgres(process.env.POSTGRES_URL!, {
+    ssl: 'require',
+    max: 5,
+    fetch_types: false,
+  }),
+);
 
 export async function fetchRevenue() {
+  const sql = getSql();
   try {
     // Artificially delay a response for demo purposes.
     // Don't do this in production :)
@@ -31,6 +39,7 @@ export async function fetchRevenue() {
 }
 
 export async function fetchLatestInvoices() {
+    const sql = getSql();
   try {
     const data = await sql<LatestInvoiceRaw[]>`
       SELECT invoices.amount, customers.name, customers.image_url, customers.email, invoices.id
@@ -51,6 +60,7 @@ export async function fetchLatestInvoices() {
 }
 
 export async function fetchCardData() {
+  const sql = getSql();
   try {
     // You can probably combine these into a single SQL query
     // However, we are intentionally splitting them to demonstrate
@@ -91,7 +101,7 @@ export async function fetchFilteredInvoices(
   currentPage: number,
 ) {
   const offset = (currentPage - 1) * ITEMS_PER_PAGE;
-
+  const sql = getSql();
   try {
     const invoices = await sql<InvoicesTable[]>`
       SELECT
@@ -122,6 +132,7 @@ export async function fetchFilteredInvoices(
 }
 
 export async function fetchInvoicesPages(query: string) {
+  const sql = getSql();
   try {
     const data = await sql`SELECT COUNT(*)
     FROM invoices
@@ -143,6 +154,7 @@ export async function fetchInvoicesPages(query: string) {
 }
 
 export async function fetchInvoiceById(id: string) {
+  const sql = getSql();
   try {
     const data = await sql<InvoiceForm[]>`
       SELECT
@@ -168,6 +180,7 @@ export async function fetchInvoiceById(id: string) {
 }
 
 export async function fetchCustomers() {
+  const sql = getSql();
   try {
     const customers = await sql<CustomerField[]>`
       SELECT
@@ -185,6 +198,7 @@ export async function fetchCustomers() {
 }
 
 export async function fetchFilteredCustomers(query: string) {
+  const sql = getSql();
   try {
     const data = await sql<CustomersTableType[]>`
 		SELECT
