@@ -27,7 +27,7 @@
 	"r2_buckets": [
 		{
 			"bucket_name": "cf-approuter-cache",
-			"binding": "cf_approuter_cache",
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
 		}
 	],
 	"durable_objects": {
