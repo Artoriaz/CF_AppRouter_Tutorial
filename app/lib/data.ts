@@ -9,6 +9,7 @@ import {
   Revenue,
 } from './definitions';
 import { formatCurrency } from './utils';
+import { unstable_cache } from 'next/cache';
 
 const getSql = cache(() =>
   postgres(process.env.POSTGRES_URL!, {
@@ -58,9 +59,10 @@ export async function fetchLatestInvoices() {
     throw new Error('Failed to fetch the latest invoices.');
   }
 }
-
-export async function fetchCardData() {
-  const sql = getSql();
+export const fetchCardData = unstable_cache(
+  async () => {
+    console.log('card data: querying Neon');
+     const sql = getSql();
   try {
     // You can probably combine these into a single SQL query
     // However, we are intentionally splitting them to demonstrate
@@ -93,7 +95,11 @@ export async function fetchCardData() {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch card data.');
   }
-}
+  },
+  ['card-data'],
+  { tags: ['invoices', 'customers'] },
+);
+
 
 const ITEMS_PER_PAGE = 6;
 export async function fetchFilteredInvoices(
